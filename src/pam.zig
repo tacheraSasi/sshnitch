@@ -57,15 +57,14 @@ pub fn hasHook(content: []const u8) bool {
 }
 
 pub fn pamLine(allocator: std.mem.Allocator, binary: []const u8) ![]u8 {
-    return std.fmt.allocPrint(
-        allocator,
+    return allocator.print(
         "session optional pam_exec.so quiet {s}",
         .{binary},
     );
 }
 
 pub fn sshrcLine(allocator: std.mem.Allocator, binary: []const u8) ![]u8 {
-    return std.fmt.allocPrint(allocator, "{s} hook >/dev/null 2>&1", .{binary});
+    return allocator.print("{s} hook >/dev/null 2>&1", .{binary});
 }
 
 test "append a hook to a pam file" {

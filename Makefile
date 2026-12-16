@@ -46,7 +46,7 @@ dist: ## Build static linux-musl binaries for x86_64 and aarch64
 	$(ZIG) build -Dtarget=aarch64-linux-musl -Doptimize=small --prefix build/aarch64
 	cp build/x86_64/bin/sshnitch dist/sshnitch-linux-x86_64
 	cp build/aarch64/bin/sshnitch dist/sshnitch-linux-aarch64
-	@cd dist && for f in sshnitch-linux-*; do \
+	@cd dist && for f in sshnitch-linux-x86_64 sshnitch-linux-aarch64; do \
 		if command -v sha256sum >/dev/null 2>&1; then sha256sum "$$f" > "$$f.sha256"; \
 		else shasum -a 256 "$$f" > "$$f.sha256"; fi; done
 	@ls -l dist

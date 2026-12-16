@@ -32,7 +32,7 @@ jobs:
       - name: Checksums
         working-directory: dist
         run: |
-          for f in sshnitch-linux-*; do
+          for f in sshnitch-linux-x86_64 sshnitch-linux-aarch64; do
             sha256sum "$f" > "$f.sha256"
           done
           cat ./*.sha256
