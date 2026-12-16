@@ -211,7 +211,7 @@ fn cmdInitImpl(
 
     if (ensured.changed) {
         if (existing.len != 0) {
-            const backup = try std.fmt.allocPrint(gpa, "{s}.sshnitch.bak", .{hook_path});
+            const backup = try gpa.print("{s}.sshnitch.bak", .{hook_path});
             defer gpa.free(backup);
             try fsx.writeAtomic(io, backup, existing, 0o600);
         }

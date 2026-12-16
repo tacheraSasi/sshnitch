@@ -5,6 +5,7 @@
 //! ntfy.sh as well as self-hosted instances.
 
 const std = @import("std");
+
 const config = @import("config.zig");
 
 pub const Kind = enum { login, probe };
@@ -44,7 +45,7 @@ pub fn send(
     cfg: config.Config,
     event: Event,
 ) !void {
-    var arena_state = std.heap.ArenaAllocator.init(gpa);
+    var arena_state: std.heap.ArenaAllocator = .init(gpa);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
 
@@ -91,7 +92,7 @@ pub fn buildHeaders(
     if (cfg.priority) |priority| {
         headers.add(.{
             .name = "Priority",
-            .value = try std.fmt.allocPrint(allocator, "{d}", .{priority}),
+            .value = try allocator.print("{d}", .{priority}),
         });
     }
 
@@ -109,7 +110,7 @@ pub fn buildHeaders(
             .name = "Authorization",
             .value = try sanitizeHeader(
                 allocator,
-                try std.fmt.allocPrint(allocator, "Bearer {s}", .{token}),
+                try allocator.print("Bearer {s}", .{token}),
             ),
         });
     }
@@ -119,8 +120,8 @@ pub fn buildHeaders(
 
 pub fn buildTitle(allocator: std.mem.Allocator, event: Event) ![]u8 {
     return switch (event.kind) {
-        .login => std.fmt.allocPrint(allocator, "SSH login: {s}", .{event.hostname}),
-        .probe => std.fmt.allocPrint(allocator, "sshnitch test: {s}", .{event.hostname}),
+        .login => allocator.print("SSH login: {s}", .{event.hostname}),
+        .probe => allocator.print("sshnitch test: {s}", .{event.hostname}),
     };
 }
 
@@ -129,17 +130,15 @@ pub fn buildBody(allocator: std.mem.Allocator, event: Event) ![]u8 {
         .login => {
             var suffix: []const u8 = "";
             if (event.service) |service| {
-                suffix = try std.fmt.allocPrint(allocator, " ({s})", .{service});
+                suffix = try allocator.print(" ({s})", .{service});
             }
             defer allocator.free(suffix);
-            return std.fmt.allocPrint(
-                allocator,
+            return allocator.print(
                 "{s} logged in from {s}\nhost: {s}{s}",
                 .{ event.user, event.ip, event.hostname, suffix },
             );
         },
-        .probe => std.fmt.allocPrint(
-            allocator,
+        .probe => allocator.print(
             "{s} logged in from {s}\nhost: {s}",
             .{ event.user, event.ip, event.hostname },
         ),

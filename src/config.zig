@@ -95,7 +95,7 @@ pub fn load(allocator: std.mem.Allocator, io: std.Io, path: []const u8) !Loaded 
 }
 
 pub fn toJson(allocator: std.mem.Allocator, cfg: Config) ![]u8 {
-    return std.fmt.allocPrint(allocator, "{f}\n", .{
+    return allocator.print("{f}\n", .{
         std.json.fmt(cfg, .{
             .whitespace = .indent_2,
             // Keep explicit nulls (attachment/token/priority) so a config that
@@ -148,7 +148,7 @@ pub fn buildUrl(allocator: std.mem.Allocator, server: []const u8, topic: []const
     try validateTopic(topic);
     const base = std.mem.trimEnd(u8, server, "/");
     if (!isHttpUrl(base)) return error.InvalidUrl;
-    return std.fmt.allocPrint(allocator, "{s}/{s}", .{ base, topic });
+    return allocator.print("{s}/{s}", .{ base, topic });
 }
 
 pub const Endpoint = struct {
